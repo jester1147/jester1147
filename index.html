@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JESTER1147 // Command Hub</title>
+  <style>
+    :root {
+      --bg-obsidian: #07090f;
+      --bg-panel: #0d111b;
+      --bg-card: #121826;
+      --bg-card-hover: #172033;
+      --border-subtle: #1f2a40;
+      --border-bright: #2e3f60;
+      --text-primary: #eef2ff;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --ember-blue: #38bdf8;
+      --status-online: #10b981;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(37, 99, 235, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.10), transparent 40%),
+        linear-gradient(rgba(31, 42, 64, 0.22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(31, 42, 64, 0.22) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      background: linear-gradient(180deg, #0d121e 0%, #090d16 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.18);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--ember-blue);
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--ember-blue);
+      border-color: rgba(56, 189, 248, 0.5);
+      background: var(--bg-card-hover);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.12);
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 40px auto 64px;
+      padding: 0 20px;
+    }
+
+    .hero {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 32px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--status-online);
+      background: rgba(16, 185, 129, 0.10);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--status-online);
+      box-shadow: 0 0 8px var(--status-online);
+    }
+
+    h1 {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      max-width: 660px;
+      font-size: 15px;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--ember-blue);
+      text-transform: uppercase;
+      margin: 28px 0 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: all 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-bright);
+      background: var(--bg-card-hover);
+    }
+
+    .card-title {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .code-val {
+      color: var(--ember-blue);
+      font-weight: 700;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.10);
+      color: var(--ember-blue);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .btn:hover {
+      background: rgba(56, 189, 248, 0.22);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+    }
+
+    .btn-ghost {
+      border-color: var(--border-subtle);
+      background: var(--bg-panel);
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-bright);
+      color: var(--text-primary);
+      box-shadow: none;
+    }
+
+    .disclosure {
+      margin-top: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    footer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: var(--ember-blue);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./">
+      <div class="brand-badge">J1</div>
+      <div>
+        <div class="brand-title">JESTER1147</div>
+        <div class="brand-sub">CREATOR // HOMELAB // NURDLEGION</div>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a class="nav-link active" href="./">HOME</a>
+      <a class="nav-link" href="https://jester1147.github.io/NurdLegion/">NURDLEGION</a>
+      <a class="nav-link" href="https://github.com/jester1147" target="_blank" rel="noopener">GITHUB</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="status-pill"><span class="dot"></span> ONLINE // JESTER1147</div>
+      <h1>JESTER1147</h1>
+      <p>Founder of NurdLegion. Gaming, live streaming, self-hosted local AI &amp; homelab infrastructure, and 3D printing.</p>
+    </section>
+
+    <div class="section-label">01 // Socials (@Jester1147)</div>
+    <section class="grid">
+      <article class="card">
+        <div>
+          <div class="card-title">Twitch</div>
+          <div class="card-desc">Live streams &amp; gaming sessions.</div>
+        </div>
+        <div><a class="btn" href="https://www.twitch.tv/jester1147" target="_blank" rel="noopener">twitch.tv/jester1147</a></div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-title">YouTube</div>
+          <div class="card-desc">Videos, shorts, homelab &amp; builds.</div>
+        </div>
+        <div><a class="btn" href="https://www.youtube.com/@Jester1147" target="_blank" rel="noopener">youtube.com/@Jester1147</a></div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-title">X (Twitter)</div>
+          <div class="card-desc">Updates, clips, and live alerts.</div>
+        </div>
+        <div><a class="btn" href="https://x.com/Jester1147" target="_blank" rel="noopener">x.com/Jester1147</a></div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-title">TikTok</div>
+          <div class="card-desc">Short-form clips &amp; stream highlights.</div>
+        </div>
+        <div><a class="btn" href="https://www.tiktok.com/@jester1147" target="_blank" rel="noopener">tiktok.com/@jester1147</a></div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-title">Instagram</div>
+          <div class="card-desc">Setup shots, prints, and daily posts.</div>
+        </div>
+        <div><a class="btn" href="https://www.instagram.com/jester1147/" target="_blank" rel="noopener">instagram.com/jester1147</a></div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-title">Pinterest</div>
+          <div class="card-desc">Builds, gear inspiration, and personal boards.</div>
+        </div>
+        <div><a class="btn" href="https://www.pinterest.com/jester1147/" target="_blank" rel="noopener">pinterest.com/jester1147</a></div>
+      </article>
+    </section>
+
+    <div class="section-label">02 // Hubs &amp; Projects</div>
+    <section class="grid">
+      <article class="card">
+        <div>
+          <div class="card-title">NurdLegion Hub</div>
+          <div class="card-desc">Official NurdLegion home, partners, and API compliance docs.</div>
+        </div>
+        <div><a class="btn" href="https://jester1147.github.io/NurdLegion/">Open NurdLegion</a></div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-title">NurdLegion Pinterest</div>
+          <div class="card-desc">Curated gear, partner drops, homelab &amp; 3D print boards.</div>
+        </div>
+        <div><a class="btn" href="https://www.pinterest.com/nurdlegion/" target="_blank" rel="noopener">Open Board Hub</a></div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-title">GitHub Profile</div>
+          <div class="card-desc">Public repositories and Dark Horse projects.</div>
+        </div>
+        <div><a class="btn" href="https://github.com/jester1147" target="_blank" rel="noopener">Open GitHub</a></div>
+      </article>
+    </section>
+
+    <div class="section-label">03 // Partner Codes</div>
+    <section class="grid">
+      <article class="card">
+        <div>
+          <div class="card-title">GamerSupps</div>
+          <div class="card-desc">Zero-sugar gaming energy &amp; creator drops.</div>
+        </div>
+        <div class="code-row">
+          <span>CODE: <span class="code-val">Jester1147</span></span>
+          <button class="btn btn-ghost" onclick="copyCode('Jester1147', this)">Copy</button>
+        </div>
+        <div><a class="btn" href="https://gamersupps.gg" target="_blank" rel="noopener">Visit Store</a></div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-title">Mad Viking Beard</div>
+          <div class="card-desc">Beard oils, balms, and grooming gear.</div>
+        </div>
+        <div class="code-row">
+          <span>CODE: <span class="code-val">Jester1147</span></span>
+          <button class="btn btn-ghost" onclick="copyCode('Jester1147', this)">Copy</button>
+        </div>
+        <div><a class="btn" href="https://madvikingbeard.com/" target="_blank" rel="noopener">Visit Store</a></div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-title">TechniSport USA</div>
+          <div class="card-desc">Ergonomic gaming chairs &amp; desk gear.</div>
+        </div>
+        <div class="code-row">
+          <span>CODE: <span class="code-val">Jester10</span></span>
+          <button class="btn btn-ghost" onclick="copyCode('Jester10', this)">Copy</button>
+        </div>
+        <div><a class="btn" href="https://technisportusa.com/" target="_blank" rel="noopener">Visit Store</a></div>
+      </article>
+    </section>
+    <p class="disclosure">#ad // Partner links &amp; codes support Jester1147 &amp; NurdLegion at no extra cost to you.</p>
+
+    <footer>
+      <span>JESTER1147 // NURDLEGION // 2026</span>
+      <a href="https://jester1147.github.io/NurdLegion/privacy.html">PRIVACY POLICY</a>
+    </footer>
+  </main>
+
+  <script>
+    function copyCode(code, btn) {
+      navigator.clipboard.writeText(code).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      });
+    }
+  </script>
+</body>
+</html>
